@@ -1,16 +1,726 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>GeoLint</title>
-    <link href="https://fonts.googleapis.com" rel="preconnect" />
-    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>GeoLint — Survey-Grade Area &amp; Distance Measurements</title>
+  <meta name="description"
+    content="Upload KML or Shapefile archives and get accurate land areas, boundary perimeters, and route lengths in seconds—without heavy desktop GIS software." />
+  <meta name="theme-color" content="#DDD3CC" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+
+<body class="app-body">
+  <!-- Frosted Glass Top Navigation Bar -->
+  <header class="top-nav" id="top-nav">
+    <div class="nav-inner">
+      <div class="nav-left">
+        <a href="#overview" class="brand-link" id="brand-home-link" aria-label="GeoLint Home">
+          <span class="brand-name">GeoLint</span>
+        </a>
+
+        <!-- File metadata pill (visible in Processing & Report views) -->
+        <div class="nav-file-pill hidden" id="nav-file-pill" aria-live="polite">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+          </svg>
+          <span class="nav-file-text tabular" id="nav-file-text"></span>
+        </div>
+      </div>
+
+      <!-- Landing Navigation Links -->
+      <nav class="nav-center" id="landing-nav-links" aria-label="Primary">
+        <a href="#overview" class="nav-link is-active" data-scroll-target="overview">Overview</a>
+        <a href="#supported-formats" class="nav-link" data-scroll-target="supported-formats">Supported Formats</a>
+        <a href="#how-it-works" class="nav-link" data-scroll-target="how-it-works">How It Works</a>
+      </nav>
+
+      <!-- Right Action Controls -->
+      <div class="nav-actions">
+        <!-- Landing actions -->
+        <div class="nav-action-group" id="nav-actions-landing">
+          <button type="button" class="btn btn-primary btn-sm" id="nav-launch-btn">
+            Measure a File
+          </button>
+        </div>
+
+        <!-- Workspace (Upload / Processing) actions -->
+        <div class="nav-action-group hidden" id="nav-actions-workspace">
+          <button type="button" class="btn btn-ghost btn-sm" id="nav-back-overview-btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
+            <span>Overview</span>
+          </button>
+          <button type="button" class="btn btn-primary btn-sm" id="nav-new-measurement-btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            <span>New Measurement</span>
+          </button>
+        </div>
+
+        <!-- Report actions -->
+        <div class="nav-action-group hidden" id="nav-actions-report">
+          <button type="button" class="btn btn-secondary btn-sm" id="nav-measure-another-btn">
+            Measure Another File
+          </button>
+          <button type="button" class="btn btn-primary btn-sm" id="nav-export-csv-btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span>Export CSV</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- SCREEN 1: LANDING PAGE (Product Story & Marketing)                    -->
+  <!-- ===================================================================== -->
+  <div id="view-landing" class="view-section is-active">
+    <main>
+      <!-- Hero Section -->
+      <section class="hero-section" id="overview">
+        <div class="container hero-container">
+          <h1 class="hero-title">
+            Survey-grade area and distance measurements for your map files.
+          </h1>
+          <p class="hero-subtitle">
+            Drop in a KML or Shapefile archive and get accurate land areas, boundary perimeters, and route lengths in
+            seconds—without heavy desktop GIS software.
+          </p>
+          <div class="hero-cta-row">
+            <button type="button" class="btn btn-primary btn-lg" id="hero-launch-btn">
+              Measure a File
+            </button>
+            <a href="#supported-formats" class="link-action">
+              <span>See supported formats</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Free-Gravity Floating Measurement Showcase -->
+      <section class="mockup-section" aria-label="Measurement Showcase">
+        <div class="gravity-stage">
+          <!-- Floating Dominant Card 1: Total Area -->
+          <div class="gravity-card gravity-card-area">
+            <div class="gravity-label">Total Area</div>
+            <div class="gravity-value tabular">1,428.60 <span class="gravity-unit">ha</span></div>
+            <div class="gravity-meta">North Ridge &amp; Meadow Creek</div>
+          </div>
+
+          <!-- Floating Dominant Card 2: Path Length -->
+          <div class="gravity-card gravity-card-length">
+            <div class="gravity-label">Path Length</div>
+            <div class="gravity-value tabular">42.85 <span class="gravity-unit">km</span></div>
+            <div class="gravity-meta">Access Roads &amp; Easements</div>
+          </div>
+
+          <!-- Floating Dominant Card 3: Features -->
+          <div class="gravity-card gravity-card-features">
+            <div class="gravity-label">Features</div>
+            <div class="gravity-value tabular">186</div>
+            <div class="gravity-meta">Parcels, paths &amp; markers</div>
+          </div>
+
+          <!-- Floating Card 4: Live Breakdown Sheet -->
+          <div class="gravity-card gravity-card-sheet">
+            <div class="sheet-header">
+              <span class="sheet-title">north_valley_parcels.zip</span>
+              <span class="sheet-caption tabular">4.82 MB</span>
+            </div>
+            <table class="data-table sheet-table">
+              <thead>
+                <tr>
+                  <th>Feature</th>
+                  <th>Type</th>
+                  <th class="text-right">Measurement</th>
+                  <th>Attributes</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="cell-primary">North Ridge Parcel</td>
+                  <td><span class="geom-badge geom-polygon">Polygon</span></td>
+                  <td class="text-right tabular cell-strong">642.15 ha</td>
+                  <td class="cell-muted">Zone A · Timberland</td>
+                </tr>
+                <tr>
+                  <td class="cell-primary">Timberline Access Road</td>
+                  <td><span class="geom-badge geom-line">Path</span></td>
+                  <td class="text-right tabular cell-strong">18.40 km</td>
+                  <td class="cell-muted">Gravel · Primary</td>
+                </tr>
+                <tr>
+                  <td class="cell-primary">Meadow Creek Boundary</td>
+                  <td><span class="geom-badge geom-polygon">Polygon</span></td>
+                  <td class="text-right tabular cell-strong">412.80 ha</td>
+                  <td class="cell-muted">Watershed · Protected</td>
+                </tr>
+                <tr>
+                  <td class="cell-primary">East Valley Easement</td>
+                  <td><span class="geom-badge geom-line">Path</span></td>
+                  <td class="text-right tabular cell-strong">24.45 km</td>
+                  <td class="cell-muted">Utility Corridor</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3-Column Bento Value Cards -->
+      <section class="bento-section">
+        <div class="container">
+          <div class="bento-grid">
+            <article class="bento-card">
+              <div class="bento-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 6H3" />
+                  <path d="M10 12H3" />
+                  <path d="M10 18H3" />
+                  <circle cx="17" cy="15" r="4" />
+                  <path d="M17 13v2l1.2 1.2" />
+                </svg>
+              </div>
+              <h2 class="bento-title">Automatic Accuracy</h2>
+              <p class="bento-desc">
+                Every parcel area, boundary perimeter, and route length is computed automatically with survey-grade
+                precision across any region on Earth.
+              </p>
+            </article>
+
+            <article class="bento-card">
+              <div class="bento-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="12 2 2 7 12 12 22 7 12 2" />
+                  <polyline points="2 12 12 17 22 12" />
+                  <polyline points="2 17 12 22 22 17" />
+                </svg>
+              </div>
+              <h2 class="bento-title">Handles Multi-Layer Maps</h2>
+              <p class="bento-desc">
+                Upload complex map files containing hundreds of parcels, roads, and landmarks in one pass and switch
+                cleanly between layers.
+              </p>
+            </article>
+
+            <article class="bento-card">
+              <div class="bento-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="3" />
+                  <line x1="3" y1="9" x2="21" y2="9" />
+                  <line x1="9" y1="21" x2="9" y2="9" />
+                </svg>
+              </div>
+              <h2 class="bento-title">Instant Structured Breakdown</h2>
+              <p class="bento-desc">
+                Switch effortlessly between square meters, hectares, km², and acres, inspect feature attributes, and
+                export a clean CSV report.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Supported Formats & 3-Step Flow -->
+      <section class="formats-section" id="supported-formats">
+        <div class="container container-narrow">
+          <div class="section-header">
+            <h2 class="section-title">Supported Formats</h2>
+            <p class="section-subtitle">Ready for the map files you already work with.</p>
+          </div>
+
+          <div class="format-pills">
+            <div class="format-pill">
+              <span class="format-pill-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                </svg>
+              </span>
+              <span class="format-pill-text">.kml up to 5 MB</span>
+            </div>
+
+            <div class="format-pill">
+              <span class="format-pill-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 8v13H3V8" />
+                  <path d="M1 3h22v5H1z" />
+                  <path d="M10 12h4" />
+                </svg>
+              </span>
+              <span class="format-pill-text">Shapefile .zip up to 20 MB</span>
+            </div>
+          </div>
+
+          <p class="format-footnote">
+            Shapefile archives should include <code>.shp</code>, <code>.shx</code>, <code>.dbf</code>, and
+            <code>.prj</code> files.
+          </p>
+
+          <div class="steps-divider" id="how-it-works">
+            <div class="steps-grid">
+              <div class="step-item">
+                <div class="step-badge tabular">1</div>
+                <h3 class="step-title">Upload your map</h3>
+                <p class="step-desc">Drop your KML file or zipped Shapefile directly into the workspace.</p>
+              </div>
+              <div class="step-item">
+                <div class="step-badge tabular">2</div>
+                <h3 class="step-title">Automatic measurement</h3>
+                <p class="step-desc">Land areas, boundary perimeters, and route distances are measured in seconds.</p>
+              </div>
+              <div class="step-item">
+                <div class="step-badge tabular">3</div>
+                <h3 class="step-title">Inspect &amp; export CSV</h3>
+                <p class="step-desc">Filter features, review recorded attributes, and download your structured report.
+                </p>
+              </div>
+            </div>
+
+            <div class="bottom-cta">
+              <button type="button" class="btn btn-primary btn-lg" id="bottom-launch-btn">
+                Launch GeoLint
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-copy">© 2026 GeoLint. Accurate area and distance measurements for map files.</div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SCREEN 2: PRODUCT WORKSPACE — UPLOAD VIEW                             -->
+  <!-- ===================================================================== -->
+  <main id="view-upload" class="view-section workspace-centered hidden" aria-label="Upload Map File">
+    <div class="workspace-upload-shell">
+      <div class="workspace-header">
+        <h1 class="workspace-title">Measure a map file</h1>
+        <p class="workspace-subtitle">
+          Upload a KML file or Shapefile archive to calculate accurate land areas and boundary distances.
+        </p>
+      </div>
+
+      <!-- Inline Validation Banner -->
+      <div class="alert-banner hidden" id="upload-error-banner" role="alert" aria-live="assertive">
+        <div class="alert-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="8" x2="12" y2="12" />
+            <line x1="12" y1="16" x2="12.01" y2="16" />
+          </svg>
+        </div>
+        <div class="alert-body">
+          <p class="alert-title" id="upload-error-title">Check your file</p>
+          <p class="alert-message" id="upload-error-message"></p>
+        </div>
+        <button type="button" class="alert-dismiss" id="upload-error-dismiss" aria-label="Dismiss message">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Apple-style Drag & Drop Card -->
+      <div class="surface-card dropzone-card">
+        <div id="dropzone" class="dropzone" role="button" tabindex="0"
+          aria-label="Drop your map file here or choose a file from your computer">
+          <input type="file" id="file-input" class="sr-only" accept=".kml,.zip" />
+          <div class="dropzone-icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+          </div>
+          <h2 class="dropzone-title">Drop your map file here</h2>
+          <p class="dropzone-helper">or browse from your computer</p>
+          <button type="button" class="btn btn-primary btn-md" id="choose-file-btn">
+            Choose File
+          </button>
+        </div>
+      </div>
+
+      <!-- Format Guidance Grouped Card -->
+      <div class="guidance-card" aria-label="Supported file specifications">
+        <div class="guidance-col">
+          <div class="guidance-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 2 7 12 12 22 7 12 2" />
+              <polyline points="2 12 12 17 22 12" />
+              <polyline points="2 17 12 22 22 17" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="guidance-title">KML (.kml)</h3>
+            <p class="guidance-desc">Up to 5 MB · Single or multi-layer map files</p>
+          </div>
+        </div>
+
+        <div class="guidance-col">
+          <div class="guidance-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 8v13H3V8" />
+              <path d="M1 3h22v5H1z" />
+              <path d="M10 12h4" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="guidance-title">Shapefile Archive (.zip)</h3>
+            <p class="guidance-desc">Up to 20 MB compressed · Must include .shp, .shx, .dbf, and .prj files</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- SCREEN 3: PRODUCT WORKSPACE — LIVE PROCESSING & ERROR RECOVERY        -->
+  <!-- ===================================================================== -->
+  <main id="view-processing" class="view-section workspace-centered hidden" aria-label="Measuring File">
+    <div class="workspace-processing-shell">
+      <!-- Active Progress Card -->
+      <section class="surface-card processing-card" id="processing-progress-card" aria-live="polite">
+        <div class="processing-file-header">
+          <div class="processing-file-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+            </svg>
+          </div>
+          <div class="processing-file-meta">
+            <h1 class="processing-filename" id="processing-filename">map-file.kml</h1>
+            <p class="processing-filesize tabular" id="processing-filesize">0.00 MB</p>
+          </div>
+          <span class="progress-badge tabular" id="processing-percent">15%</span>
+        </div>
+
+        <div class="progress-track-wrap">
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="15"
+            id="processing-progressbar">
+            <div class="progress-fill" id="processing-progress-fill" style="width: 15%"></div>
+          </div>
+        </div>
+
+        <ol class="step-checklist" id="processing-steps">
+          <li class="checklist-item" data-step="upload">
+            <span class="step-indicator" aria-hidden="true"></span>
+            <div class="step-content">
+              <p class="step-label">Uploading file</p>
+              <p class="step-caption hidden" id="caption-upload">Sending your map file securely…</p>
+            </div>
+          </li>
+          <li class="checklist-item" data-step="validate">
+            <span class="step-indicator" aria-hidden="true"></span>
+            <div class="step-content">
+              <p class="step-label">Checking file structure</p>
+              <p class="step-caption hidden" id="caption-validate">Verifying layers and coordinate data…</p>
+            </div>
+          </li>
+          <li class="checklist-item" data-step="measure">
+            <span class="step-indicator" aria-hidden="true"></span>
+            <div class="step-content">
+              <p class="step-label">Measuring areas and distances</p>
+              <p class="step-caption hidden" id="caption-measure">Calculating boundary areas and path lengths…</p>
+            </div>
+          </li>
+          <li class="checklist-item" data-step="ready">
+            <span class="step-indicator" aria-hidden="true"></span>
+            <div class="step-content">
+              <p class="step-label">Report ready</p>
+              <p class="step-caption hidden" id="caption-ready">Opening your measurement report…</p>
+            </div>
+          </li>
+        </ol>
+
+        <div class="processing-footer">
+          <button type="button" class="btn btn-secondary btn-md" id="processing-cancel-btn">
+            Cancel &amp; choose another file
+          </button>
+        </div>
+      </section>
+
+      <!-- Error Recovery Card -->
+      <section class="surface-card error-recovery-card hidden" id="processing-error-card" role="alert">
+        <div class="error-recovery-layout">
+          <div class="error-icon-circle" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+          </div>
+          <div class="error-recovery-body">
+            <h2 class="error-recovery-title">Unable to measure this file</h2>
+            <p class="error-recovery-file tabular" id="error-recovery-filename"></p>
+            <p class="error-recovery-message" id="error-recovery-message"></p>
+            <div class="error-recovery-actions">
+              <button type="button" class="btn btn-primary btn-md" id="error-try-another-btn">
+                Try Another File
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- SCREEN 4: PRODUCT WORKSPACE — MEASUREMENT REPORT VIEW                 -->
+  <!-- ===================================================================== -->
+  <main id="view-report" class="view-section workspace-report hidden" aria-label="Measurement Report">
+    <div class="container report-container">
+      <!-- Mobile Report Header Actions (visible on narrow screens) -->
+      <div class="report-mobile-header">
+        <div class="report-mobile-file tabular" id="report-mobile-file"></div>
+        <div class="report-mobile-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="mobile-measure-another-btn">Measure
+            Another</button>
+          <button type="button" class="btn btn-primary btn-sm" id="mobile-export-csv-btn">Export CSV</button>
+        </div>
+      </div>
+
+      <!-- 1. Executive Summary Strip -->
+      <section class="kpi-grid" aria-label="Measurement Summary">
+        <!-- Total Area -->
+        <article class="surface-card kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">Total Area</span>
+            <span class="kpi-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <path d="M3 9h18" />
+                <path d="M9 21V9" />
+              </svg>
+            </span>
+          </div>
+          <div class="kpi-value tabular" id="kpi-total-area">—</div>
+          <div class="segmented-control segmented-sm" role="group" aria-label="Area unit">
+            <button type="button" class="seg-btn" data-area-unit="m2">m²</button>
+            <button type="button" class="seg-btn is-active" data-area-unit="ha">ha</button>
+            <button type="button" class="seg-btn" data-area-unit="km2">km²</button>
+            <button type="button" class="seg-btn" data-area-unit="acres">acres</button>
+          </div>
+        </article>
+
+        <!-- Total Distance -->
+        <article class="surface-card kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">Total Distance</span>
+            <span class="kpi-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 6H3" />
+                <path d="M7 6v4" />
+                <path d="M12 6v3" />
+                <path d="M17 6v4" />
+                <path d="M3 16h18" />
+              </svg>
+            </span>
+          </div>
+          <div class="kpi-value tabular" id="kpi-total-distance">—</div>
+          <div class="segmented-control segmented-sm" role="group" aria-label="Distance unit">
+            <button type="button" class="seg-btn" data-dist-unit="m">m</button>
+            <button type="button" class="seg-btn is-active" data-dist-unit="km">km</button>
+          </div>
+        </article>
+
+        <!-- Total Features -->
+        <article class="surface-card kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">Total Features</span>
+            <span class="kpi-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 2 2 7 12 12 22 7 12 2" />
+                <polyline points="2 12 12 17 22 12" />
+                <polyline points="2 17 12 22 22 17" />
+              </svg>
+            </span>
+          </div>
+          <div class="kpi-value tabular" id="kpi-total-features">0</div>
+          <div class="kpi-subtext" id="kpi-layer-summary">0 layers</div>
+        </article>
+
+        <!-- Geometry Mix -->
+        <article class="surface-card kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">Geometry Mix</span>
+            <span class="kpi-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="6" cy="18" r="2" />
+                <circle cx="12" cy="6" r="2" />
+                <circle cx="18" cy="15" r="2" />
+                <path d="M7.5 16.3L11 7.8" />
+                <path d="M13.2 7.6L16.9 13.3" />
+              </svg>
+            </span>
+          </div>
+          <div class="kpi-mix-text tabular" id="kpi-geometry-mix">0 Polygons · 0 Lines · 0 Points</div>
+          <div class="mix-bar" aria-hidden="true">
+            <span class="mix-seg mix-poly" id="mix-bar-poly" style="width: 0%"></span>
+            <span class="mix-seg mix-line" id="mix-bar-line" style="width: 0%"></span>
+            <span class="mix-seg mix-point" id="mix-bar-point" style="width: 0%"></span>
+          </div>
+        </article>
+      </section>
+
+      <!-- 2. Dataset Switcher -->
+      <section class="dataset-bar hidden" id="dataset-bar" aria-label="Map Layers">
+        <div class="segmented-control segmented-scroll" id="dataset-tabs" role="tablist"></div>
+      </section>
+
+      <!-- 3. Toolbar + Table + Attribute Inspector -->
+      <section class="report-workspace-grid" id="report-workspace-grid">
+        <!-- Left: Search, Geometry Filter & Feature Table -->
+        <div class="table-column">
+          <div class="table-toolbar">
+            <div class="search-field">
+              <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <input type="search" id="feature-search" class="search-input"
+                placeholder="Search features or attributes..." aria-label="Search features or attributes" />
+            </div>
+
+            <div class="segmented-control" role="group" aria-label="Filter by geometry type">
+              <button type="button" class="seg-btn is-active" data-geom-filter="all">All</button>
+              <button type="button" class="seg-btn" data-geom-filter="polygon">Polygons</button>
+              <button type="button" class="seg-btn" data-geom-filter="line">Lines</button>
+              <button type="button" class="seg-btn" data-geom-filter="point">Points</button>
+            </div>
+          </div>
+
+          <div class="surface-card table-card">
+            <div class="table-scroll">
+              <table class="data-table report-table" id="features-table">
+                <thead>
+                  <tr>
+                    <th class="col-num">#</th>
+                    <th>Feature Name</th>
+                    <th>Geometry</th>
+                    <th class="text-right">Measurement</th>
+                    <th>Key Attributes</th>
+                    <th class="col-chevron"><span class="sr-only">Inspect</span></th>
+                  </tr>
+                </thead>
+                <tbody id="features-table-body"></tbody>
+              </table>
+            </div>
+
+            <!-- Empty Search / Filter State -->
+            <div class="empty-table-state hidden" id="empty-table-state">
+              <p class="empty-table-title" id="empty-table-title">No matching features</p>
+              <p class="empty-table-desc" id="empty-table-desc">Try adjusting your search or geometry filter.</p>
+              <button type="button" class="btn btn-secondary btn-sm" id="clear-filters-btn">Clear filters</button>
+            </div>
+          </div>
+
+          <div class="table-footer-meta tabular" id="table-footer-meta"></div>
+        </div>
+
+        <!-- Right: Attribute Inspector Drawer -->
+        <div class="inspector-backdrop hidden" id="inspector-backdrop"></div>
+        <aside class="surface-card inspector-panel hidden" id="inspector-panel" aria-label="Attribute Inspector">
+          <div class="inspector-header">
+            <div class="inspector-header-text">
+              <div class="inspector-eyebrow">Attribute Inspector</div>
+              <h2 class="inspector-title" id="inspector-title">Select a feature</h2>
+            </div>
+            <div class="inspector-header-actions">
+              <span class="geom-badge" id="inspector-geom-badge">Polygon</span>
+              <button type="button" class="inspector-close-btn" id="inspector-close-btn" aria-label="Close inspector">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Primary Measurement Summary inside Inspector -->
+          <div class="inspector-measurement-box" id="inspector-measurement-box">
+            <span class="inspector-measurement-label" id="inspector-measurement-label">Measured Area</span>
+            <span class="inspector-measurement-value tabular" id="inspector-measurement-value">—</span>
+          </div>
+
+          <!-- Key-Value Attribute Rows -->
+          <div class="inspector-section-label">Feature Attributes</div>
+          <div class="inspector-rows" id="inspector-rows"></div>
+
+          <!-- Quiet Secondary Disclosure: Coordinate & Projection Details -->
+          <div class="inspector-disclosure">
+            <button type="button" class="disclosure-toggle" id="projection-toggle" aria-expanded="false"
+              aria-controls="projection-content">
+              <span>Coordinate &amp; projection details</span>
+              <svg class="disclosure-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                aria-hidden="true">
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
+            </button>
+            <div class="disclosure-content hidden" id="projection-content">
+              <div class="disclosure-row">
+                <span class="disclosure-key">Layer</span>
+                <span class="disclosure-val" id="proj-layer">—</span>
+              </div>
+              <div class="disclosure-row">
+                <span class="disclosure-key">Source reference</span>
+                <span class="disclosure-val tabular" id="proj-source-crs">—</span>
+              </div>
+              <div class="disclosure-row">
+                <span class="disclosure-key">Measurement projection</span>
+                <span class="disclosure-val tabular" id="proj-target-crs">—</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+
 </html>
