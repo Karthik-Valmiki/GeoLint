@@ -3,8 +3,7 @@
 GeoLint is a full-stack, distributed platform designed for asynchronous validation, processing, and measurement of geospatial vector files (KML and Shapefile).
 This project implements a decoupled architecture to reliably manage highly CPU-intensive geoprocessing tasks, ensuring the API layer remains highly available and responsive under heavy workload conditions.
 
-
-<img width="1899" height="965" alt="image" src="https://github.com/user-attachments/assets/a88252ab-24d0-40c7-8f05-58582f011029" />
+<img width="1901" height="953" alt="Screenshot 2026-12-08 162925" src="https://github.com/user-attachments/assets/c6bf95f1-1b0f-4203-ae70-3d49a55029d2" />
 
 ---
 
@@ -27,6 +26,7 @@ Redis was selected as the message broker for Celery. The application requires a 
 ### 1.4 Background Processing (Celery)
 The workload is fundamentally a task-processing workflow rather than an event-streaming system. Celery is utilized because it is specifically designed around executing background tasks, managing worker pools, handling task state transitions, and executing retry policies.
 - **Retry Policy**: Tasks are configured for a maximum of 3 retries in the event of transient infrastructure failures (e.g., temporary PostgreSQL connection drops, Redis timeouts, or ephemeral storage failures). Structural file rejections are not retried.
+<img width="1899" height="967" alt="Screenshot 2026-12-08 162759" src="https://github.com/user-attachments/assets/dea87b71-554b-46a2-9d9c-189738d6bc72" />
 
 ---
 
@@ -184,6 +184,7 @@ Below is the end-to-end architectural workflow from client upload to persistent 
 ```
 
 ---
+
 
 ## 3. Deployment and Setup
 
