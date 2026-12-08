@@ -6,6 +6,7 @@ import logging
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, FileResponse
+from fastapi.staticfiles import StaticFiles
 from pathlib import Path
 
 from app.api import api_router
@@ -62,13 +63,27 @@ def create_app() -> FastAPI:
         Path("/frontend"),
         Path(__file__).resolve().parent.parent / "frontend",
     ]
+    frontend_dir = next((d for d in candidate_dirs if (d / "index.html").is_file()), None)
+
+    if frontend_dir is not None:
+        if (frontend_dir / "css").is_dir():
+            app.mount("/css", StaticFiles(directory=str(frontend_dir / "css")), name="frontend-css")
+        if (frontend_dir / "js").is_dir():
+            app.mount("/js", StaticFiles(directory=str(frontend_dir / "js")), name="frontend-js")
+        if (frontend_dir / "assets").is_dir():
+            app.mount("/assets", StaticFiles(directory=str(frontend_dir / "assets")), name="frontend-assets")
+
+        @app.get("/favicon.svg", include_in_schema=False)
+        async def serve_favicon():
+            favicon_file = frontend_dir / "favicon.svg"
+            if favicon_file.is_file():
+                return FileResponse(str(favicon_file), media_type="image/svg+xml")
+            return JSONResponse(status_code=404, content={"detail": "Favicon not found"})
 
     @app.get("/", include_in_schema=False)
     async def serve_frontend():
-        for d in candidate_dirs:
-            index_file = d / "index.html"
-            if index_file.is_file():
-                return FileResponse(str(index_file))
+        if frontend_dir is not None:
+            return FileResponse(str(frontend_dir / "index.html"))
         return JSONResponse(status_code=404, content={"detail": "Frontend not found"})
 
     return app

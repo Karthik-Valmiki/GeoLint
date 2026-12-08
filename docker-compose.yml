@@ -42,7 +42,7 @@ services:
       APP_ENV: development
       LOG_LEVEL: INFO
     ports:
-      - "8000:8000"
+      - "8800:8000"
     volumes:
       - ./backend:/app
       - file_storage:/app/storage
@@ -81,7 +81,7 @@ services:
       --concurrency=2
       -Q celery
 
-  # ── Frontend (React/Vite) ────────────────────────────────────────────────
+  # ── Frontend (Pure HTML/CSS/JS via Nginx) ─────────────────────────────────
   frontend:
     build:
       context: frontend
@@ -89,9 +89,6 @@ services:
     container_name: geolint_frontend
     ports:
       - "5173:5173"
-    environment:
-      - CHOKIDAR_USEPOLLING=true
-      - VITE_API_URL=http://localhost:8000
     depends_on:
       - api
 
