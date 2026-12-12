@@ -5,7 +5,6 @@
  *   Scenario A: POST /api/files/   (upload throughput)
  *   Scenario B: GET  /api/files/{id}/  (status polling — the hot path)
  *
- * Scenario B is the resume metric. Run this against the live Docker stack.
  *
  * Usage (Docker):
  *   docker run --rm --network geolint_default \
@@ -24,9 +23,6 @@ import http from "k6/http";
 import { check, sleep } from "k6";
 import { Trend, Rate, Counter } from "k6/metrics";
 
-// ---------------------------------------------------------------------------
-// Target — matches the Docker Compose service name
-// ---------------------------------------------------------------------------
 const BASE_URL = __ENV.BASE_URL || "http://localhost:8000";
 
 // ---------------------------------------------------------------------------
@@ -54,7 +50,6 @@ export const options = {
       exec: "uploadScenario",
     },
 
-    // ── Scenario B: status poll (high concurrency — the resume metric) ──
     poll_load: {
       executor: "ramping-arrival-rate",
       startRate: 10,
@@ -71,7 +66,6 @@ export const options = {
     },
   },
 
-  // Thresholds — observe, don't hard-fail; real numbers go in your resume
   thresholds: {
     "poll_latency_ms":   ["p(50)<50", "p(95)<100", "p(99)<200"],
     "upload_latency_ms": ["p(95)<2000"],
@@ -79,9 +73,7 @@ export const options = {
   },
 };
 
-// ---------------------------------------------------------------------------
-// Setup: upload a batch of COMPLETED files so poll scenario has real IDs
-// ---------------------------------------------------------------------------
+
 export function setup() {
   console.log("=== SETUP: uploading seed files ===");
 
@@ -179,9 +171,6 @@ export function uploadScenario() {
   });
 }
 
-// ---------------------------------------------------------------------------
-// Scenario B: status poll  ← THIS IS THE RESUME METRIC
-// ---------------------------------------------------------------------------
 export function pollScenario(data) {
   const fileIds = data.fileIds;
   if (!fileIds || fileIds.length === 0) {
@@ -213,16 +202,10 @@ export function pollScenario(data) {
   // No sleep — we want maximum throughput; rate is controlled by arrival-rate executor
 }
 
-// ---------------------------------------------------------------------------
-// Teardown: print a clean summary of the resume-relevant numbers
-// ---------------------------------------------------------------------------
 export function teardown(data) {
-  console.log("\n========================================");
-  console.log("  RESUME-RELEVANT NUMBERS — read below");
-  console.log("========================================");
+  console.log("========================================\n");
   console.log("  Check the k6 summary output for:");
   console.log("  • poll_latency_ms — p(50), p(95), p(99)");
   console.log("  • poll_requests_total / test duration = actual RPS achieved");
   console.log("  • poll_error_rate   — must be < 1% to claim the metric");
-  console.log("========================================\n");
 }
